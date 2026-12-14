@@ -509,7 +509,7 @@
     Object.values(DATA).forEach((ind) => {
       const btn = document.createElement('button');
       btn.className = `industry-tab ${ind.id === state.industryId ? 'active' : ''}`;
-      btn.innerHTML = `<span>${ind.icon}</span><span>${ind.shortName}</span>`;
+      btn.textContent = ind.shortName;
       btn.addEventListener('click', () => selectIndustry(ind.id));
       els.industryTabs.appendChild(btn);
     });
@@ -1052,7 +1052,7 @@
         </div>
         <div>
           <div class="micro-label">INDUSTRY ROUTE</div>
-          <h2 class="editorial-title kr-title" style="margin-top:3px;">${ind.icon} ${ind.name}</h2>
+          <h2 class="editorial-title kr-title" style="margin-top:3px;">${ind.name}</h2>
         </div>
         <p class="card-subtitle">${ind.description}</p>
       </div>
@@ -1606,7 +1606,7 @@
       <div class="co-modal-head">
         <div>
           <div class="micro-label">VALUE CHAIN EQUITY DIRECTORY</div>
-          <h2 class="editorial-title kr-title" style="margin-top:2px;">${ind.icon} ${ind.name} — 참여 기업 리스트 &amp; 밸류에이션</h2>
+          <h2 class="editorial-title kr-title" style="margin-top:2px;">${ind.name} — 참여 기업 리스트 &amp; 밸류에이션</h2>
         </div>
         <button class="back-chip" id="btnCloseCompanyModal">✕ 닫기</button>
       </div>
