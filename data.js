@@ -1261,6 +1261,218 @@ window.VALUE_CHAIN_DATA = {
         inputs: [{ from: 'bv_brand_supply', share: 1.0, role: '브랜드 음료 채널 입고' }]
       }
     ]
+  },
+
+  construction: {
+    id: 'construction',
+    name: '건설 · 건자재 · 스마트빌딩',
+    shortName: '건설·건자재',
+    icon: '🏗️',
+    unitLabel: '만원 / 평(3.3㎡ 기준)',
+    currency: '₩',
+    tagline: '시멘트(한일시멘트)·레미콘/PC(아주산업)·실리콘/유리/단열재(KCC)가 친환경 스마트 건축물로 조합되는 체인',
+    description:
+      '석회석·골재·철스크랩·화학원료가 한일시멘트의 시멘트·레미탈, 현대제철의 철근, KCC의 로이유리·단열재·실리콘·도료로 가공된 뒤, 아주산업의 레미콘·PHC 파일과 고단열 창호·외장 패키지로 1차 조합되어 종합건설 시공과 스마트 빌딩 운영으로 완성됩니다. (수치는 평당 만원 단위)',
+    stages: [
+      { id: 0, title: '1단계 · 천연광물/화학원료', subtitle: 'Minerals, Chem & BIM' },
+      { id: 1, title: '2단계 · 핵심 기초 건자재', subtitle: 'Cement, Steel & KCC Materials' },
+      { id: 2, title: '3단계 · 복합 건자재 조합', subtitle: '1차 조합 (Ready-Mix & Envelope)' },
+      { id: 3, title: '4단계 · 종합건설 시공', subtitle: '최종 조합 (Smart Building EPC)' },
+      { id: 4, title: '5단계 · 빌딩 운영/자산가치', subtitle: 'Smart FM & Asset Value' }
+    ],
+    scenarios: [
+      {
+        id: 'baseline',
+        name: '기본 (친환경 스마트 건축)',
+        desc: '시멘트·레미콘·고단열 건자재와 종합건설이 균형 결합된 평당 표준 가치 구조',
+        overrides: {}
+      },
+      {
+        id: 'cement_energy_shock',
+        name: '유연탄·전력비 급등',
+        desc: '시멘트 소성 에너지 원가 충격(+45%)이 레미콘과 최종 건축비로 연쇄 전이',
+        overrides: {
+          cn_cement: { shockPct: 45 },
+          cn_readymix: { shockPct: 20 }
+        }
+      },
+      {
+        id: 'zeb_green_mandate',
+        name: '제로에너지(ZEB) 의무화',
+        desc: '친환경 건축 규제 강화로 KCC 로이유리·단열재·실리콘(+40%) 및 시스템 창호(+50%) 고부가화',
+        overrides: {
+          cn_kcc_mat: { valueAddPct: 40 },
+          cn_envelope_sys: { valueAddPct: 50 }
+        }
+      },
+      {
+        id: 'modular_pc_boom',
+        name: '프리캐스트(PC)·모듈러 확산',
+        desc: '공장 제작 콘크리트(PC)·PHC 파일 부가가치(+35%) 확대 및 현장 시공 원가(-20%) 절감',
+        overrides: {
+          cn_readymix: { valueAddPct: 35 },
+          cn_epc: { valueAddPct: -20 }
+        }
+      }
+    ],
+    nodes: [
+      // Stage 0
+      {
+        id: 'cn_limestone',
+        stage: 0,
+        order: 0,
+        category: 'material',
+        company: '국내 석회석 광산 · 골재 채취사',
+        productName: '석회석·점토·규사·모래/골재',
+        valueAddActivity: '시멘트용 고품위 석회석 채굴, 유리용 규사 정제 및 레미콘용 세척 모래·쇄석 골재 생산',
+        baseValueAdd: 65,
+        marginNote: '시멘트·레미콘·판유리 모든 기초 건자재의 물리적 출발점',
+        inputs: []
+      },
+      {
+        id: 'cn_iron_ore',
+        stage: 0,
+        order: 1,
+        category: 'material',
+        company: '글로벌 철광석 · 국내 철스크랩',
+        productName: '철광석·재활용 철스크랩',
+        valueAddActivity: '고로·전기로 제강용 철원 확보 및 저탄소 철스크랩 선별 공급',
+        baseValueAdd: 55,
+        marginNote: '건축물 내진 골조를 지탱하는 철강 원재료',
+        inputs: []
+      },
+      {
+        id: 'cn_petrochem',
+        stage: 0,
+        order: 2,
+        category: 'material',
+        company: 'LG화학 · 글로벌 실리콘 메탈',
+        productName: '실리콘 메탈·PVC·우레탄·혼화제 원료',
+        valueAddActivity: '고기능 실리콘 단량체, 창호용 PVC 수지, 단열 폼 원료 및 콘크리트 화학 혼화제 원료 정제',
+        baseValueAdd: 45,
+        marginNote: '단열·방수·내후성과 콘크리트 작업성을 결정하는 정밀화학 원료',
+        inputs: []
+      },
+      {
+        id: 'cn_bim_design',
+        stage: 0,
+        order: 3,
+        category: 'software',
+        company: '건축설계사무소 · BIM 플랫폼',
+        productName: '3D BIM 설계·제로에너지(ZEB) 해석',
+        valueAddActivity: '디지털 트윈 기반 구조·열교·일조 시뮬레이션 및 친환경 건축 엔지니어링 설계',
+        baseValueAdd: 35,
+        marginNote: '시공 오차 축소와 에너지 효율 최적화를 이끄는 설계 지능',
+        inputs: []
+      },
+
+      // Stage 1
+      {
+        id: 'cn_cement',
+        stage: 1,
+        order: 0,
+        category: 'hardware',
+        company: '한일시멘트 · 아세아시멘트 · 삼표시멘트',
+        productName: '포틀랜드 시멘트 · 드라이모르타르(레미탈)',
+        valueAddActivity: '1,450℃ 킬른 소성·분쇄, 순환자원 연료 대체 및 초고강도·저탄소 시멘트·레미탈 대량 생산',
+        baseValueAdd: 75,
+        marginNote: '한일시멘트가 선도하는 기초 토목·건축 핵심 결합재',
+        inputs: [{ from: 'cn_limestone', share: 0.55, role: '석회석·점토 소성 원료' }]
+      },
+      {
+        id: 'cn_rebar',
+        stage: 1,
+        order: 1,
+        category: 'hardware',
+        company: '현대제철 · 동국제강',
+        productName: '고장력 철근 · 내진 H형강',
+        valueAddActivity: '전기로 제강 및 정밀 압연으로 내진 성능과 고인장 강도를 갖춘 건축 골조용 철강재 제조',
+        baseValueAdd: 70,
+        marginNote: '초고층·대형 건축물의 구조 안전을 책임지는 핵심 골조재',
+        inputs: [{ from: 'cn_iron_ore', share: 1.0, role: '철스크랩·철광석' }]
+      },
+      {
+        id: 'cn_kcc_mat',
+        stage: 1,
+        order: 2,
+        category: 'subsystem',
+        company: 'KCC · KCC글라스',
+        productName: '실리콘 · 건축도료 · 로이유리 · 불연단열재',
+        valueAddActivity: '고단열 로이(Low-E) 코팅 판유리, 불연 그라스울·석고보드, 친환경 건축도료 및 고내후 실리콘 제조',
+        baseValueAdd: 95,
+        marginNote: 'KCC의 수직계열화 기술력이 집약된 고부가 종합 건자재 포트폴리오',
+        inputs: [
+          { from: 'cn_limestone', share: 0.2, role: '고순도 규사·석고 원료' },
+          { from: 'cn_petrochem', share: 0.75, role: '실리콘·도료·단열 수지' }
+        ]
+      },
+
+      // Stage 2
+      {
+        id: 'cn_readymix',
+        stage: 2,
+        order: 0,
+        category: 'subsystem',
+        company: '아주산업 · 유진기업',
+        productName: '레미콘(생콘크리트) · PHC 파일 · PC 부재',
+        valueAddActivity: '시멘트·골재·고성능 혼화제를 현장 강도·기후에 맞춰 정밀 배합해 90분 내 적시 타설 및 고강도 파일·PC 부재 양산',
+        baseValueAdd: 85,
+        marginNote: '아주산업이 강점을 가진 시멘트+골재+혼화제 3요소 융합 복합 건자재',
+        inputs: [
+          { from: 'cn_cement', share: 1.0, role: '시멘트·레미탈 공급' },
+          { from: 'cn_limestone', share: 0.25, role: '세척 모래·쇄석 골재' },
+          { from: 'cn_petrochem', share: 0.25, role: '고성능 감수제·혼화제' }
+        ]
+      },
+      {
+        id: 'cn_envelope_sys',
+        stage: 2,
+        order: 1,
+        category: 'subsystem',
+        company: 'KCC · LX하우시스 · KCC글라스',
+        productName: 'ZEB 고단열 시스템 창호 · 외장/마감 패키지',
+        valueAddActivity: '로이 복층유리, 고기밀 창호 프레임, 불연 단열재, 실리콘 실링 및 친환경 도장을 건물 외피 패키지로 통합',
+        baseValueAdd: 90,
+        marginNote: '제로에너지(ZEB) 기준 충족과 건물 쾌적성을 결정하는 외피·마감 솔루션',
+        inputs: [
+          { from: 'cn_kcc_mat', share: 1.0, role: '로이유리·단열재·실리콘·도료' },
+          { from: 'cn_bim_design', share: 0.25, role: '열교·에너지 성능 설계' }
+        ]
+      },
+
+      // Stage 3
+      {
+        id: 'cn_epc',
+        stage: 3,
+        order: 0,
+        category: 'product',
+        company: '현대건설 · 삼성물산 · DL이앤씨',
+        productName: '친환경 스마트 빌딩 · 하이엔드 주거 완공',
+        valueAddActivity: '레미콘/PC 기초, 내진 철강 골조, KCC 고단열 외장·마감과 BIM 공정관리를 대규모 현장에서 최종 통합 시공',
+        baseValueAdd: 195,
+        marginNote: '4대 핵심 건자재·설계 요소가 하나의 건축물로 완성되는 최종 조합 단계',
+        inputs: [
+          { from: 'cn_readymix', share: 1.0, role: '레미콘 타설·PHC 파일·PC' },
+          { from: 'cn_rebar', share: 1.0, role: '내진 철근·H형강 골조' },
+          { from: 'cn_envelope_sys', share: 1.0, role: '고단열 창호·외장·마감재' },
+          { from: 'cn_bim_design', share: 0.75, role: '3D BIM 시공·감리 설계' }
+        ]
+      },
+
+      // Stage 4
+      {
+        id: 'cn_smart_ops',
+        stage: 4,
+        order: 0,
+        category: 'service',
+        company: '에스원 · SK리츠 · 스마트 BEMS',
+        productName: '스마트 빌딩 FM · 보안 · 부동산 자산 운용',
+        valueAddActivity: 'AI 빌딩에너지관리(BEMS), 통합 보안·시설 유지관리(FM) 및 프라임 리츠(REITs) 임대 수익화',
+        baseValueAdd: 210,
+        marginNote: '준공 이후 수십 년간 에너지 절감과 임대·자산 가치 상승을 창출',
+        inputs: [{ from: 'cn_epc', share: 1.0, role: '완공 친환경 스마트 빌딩' }]
+      }
+    ]
   }
 };
 
@@ -1364,5 +1576,21 @@ window.COMPANY_VALUATIONS = {
     { name: '빙그레', ticker: '005180.KS', market: 'KRX', nodeId: 'bv_brand_supply', per: 7.8, eps: '₩11,600', opm: 9.2 },
     { name: 'BGF리테일 (CU)', ticker: '282330.KS', market: 'KRX', nodeId: 'bv_retail', per: 10.6, eps: '₩11,450', opm: 3.1 },
     { name: 'Starbucks', ticker: 'SBUX', market: 'NASDAQ', nodeId: 'bv_retail', per: 26.4, eps: '$3.55', opm: 15.2 }
+  ],
+  construction: [
+    { name: 'LG화학', ticker: '051910.KS', market: 'KRX', nodeId: 'cn_petrochem', per: 24.5, eps: '₩12,400', opm: 4.8 },
+    { name: '한일시멘트', ticker: '300720.KS', market: 'KRX', nodeId: 'cn_cement', per: 6.4, eps: '₩2,650', opm: 13.8 },
+    { name: '아세아시멘트', ticker: '183190.KS', market: 'KRX', nodeId: 'cn_cement', per: 6.1, eps: '₩1,920', opm: 12.4 },
+    { name: '삼표시멘트', ticker: '038500.KQ', market: 'KOSDAQ', nodeId: 'cn_cement', per: 8.2, eps: '₩410', opm: 10.6 },
+    { name: '현대제철', ticker: '004020.KS', market: 'KRX', nodeId: 'cn_rebar', per: 7.4, eps: '₩3,920', opm: 3.8 },
+    { name: 'KCC', ticker: '002380.KS', market: 'KRX', nodeId: 'cn_kcc_mat', per: 8.8, eps: '₩31,200', opm: 7.4 },
+    { name: 'KCC글라스', ticker: '344820.KS', market: 'KRX', nodeId: 'cn_kcc_mat', per: 9.6, eps: '₩3,650', opm: 5.9 },
+    { name: '아주산업', ticker: '비상장', market: 'Private', nodeId: 'cn_readymix', per: null, eps: 'N/A', opm: 7.2, status: '비상장' },
+    { name: '유진기업', ticker: '023410.KQ', market: 'KOSDAQ', nodeId: 'cn_readymix', per: 8.5, eps: '₩480', opm: 4.6 },
+    { name: 'LX하우시스', ticker: '108670.KS', market: 'KRX', nodeId: 'cn_envelope_sys', per: 7.9, eps: '₩4,250', opm: 3.9 },
+    { name: '현대건설', ticker: '000720.KS', market: 'KRX', nodeId: 'cn_epc', per: 9.2, eps: '₩3,480', opm: 2.8 },
+    { name: '삼성물산', ticker: '028260.KS', market: 'KRX', nodeId: 'cn_epc', per: 11.8, eps: '₩12,600', opm: 7.1 },
+    { name: 'DL이앤씨', ticker: '375500.KS', market: 'KRX', nodeId: 'cn_epc', per: 7.1, eps: '₩5,120', opm: 4.2 },
+    { name: '에스원', ticker: '012750.KS', market: 'KRX', nodeId: 'cn_smart_ops', per: 11.4, eps: '₩5,420', opm: 8.1 }
   ]
 };
