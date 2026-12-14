@@ -230,20 +230,38 @@ export async function GET(request) {
     // 1. Try Yahoo v7 batch first
     const quotes = await fetchYahooBatch(symbols);
 
-    // 2. Fallback for any missing symbols in parallel
-    const missing = symbols.filter((s) => !quotes[s] || quotes[s].price === null);
-    if (missing.length) {
+    // 2. Fallback / enrichment for missing quotes or KRX tickers missing PER/EPS
+    const needEnrich = symbols.filter(
+      (s) =>
+        !quotes[s] ||
+        quotes[s].price === null ||
+        (/\.(KS|KQ)$/i.test(s) && quotes[s].per === null)
+    );
+    if (needEnrich.length) {
       const fallbackResults = await Promise.all(
-        missing.map(async (sym) => {
+        needEnrich.map(async (sym) => {
           if (/\.(KS|KQ)$/i.test(sym)) {
             const naver = await fetchNaverStock(sym);
-            if (naver && naver.price !== null) return naver;
+            if (naver && (naver.price !== null || naver.per !== null)) return naver;
           }
-          return await fetchYahooChartFallback(sym);
+          if (!quotes[sym] || quotes[sym].price === null) {
+            return await fetchYahooChartFallback(sym);
+          }
+          return null;
         })
       );
       for (const item of fallbackResults) {
-        if (item && item.symbol) {
+        if (!item || !item.symbol) continue;
+        const prev = quotes[item.symbol];
+        if (prev && prev.price !== null) {
+          quotes[item.symbol] = {
+            ...prev,
+            per: prev.per ?? item.per,
+            eps: prev.eps ?? item.eps,
+            marketCap: prev.marketCap ?? item.marketCap,
+            source: item.per !== null ? `${prev.source}+${item.source}` : prev.source
+          };
+        } else {
           quotes[item.symbol] = item;
         }
       }
