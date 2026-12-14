@@ -129,9 +129,9 @@
     if (state.selectedNodeId && valuation && valuation.byId[state.selectedNodeId]) {
       const name = valuation.byId[state.selectedNodeId].node.productName;
       const short = name.length > 11 ? name.slice(0, 11) + '…' : name;
-      els.btnMobilePanel.textContent = `📊 ${short} 상세`;
+      els.btnMobilePanel.textContent = `${short} 상세`;
     } else {
-      els.btnMobilePanel.textContent = '📊 분석 · 시뮬레이터';
+      els.btnMobilePanel.textContent = '분석 · 시뮬레이터';
     }
   }
 
