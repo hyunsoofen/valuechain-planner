@@ -27,7 +27,10 @@
     weightedEdges: true,
     companyModalOpen: false,
     companyStageFilter: 'all',
-    companySortBy: 'stage', // 'stage' | 'per_asc' | 'ey_desc' | 'opm_desc'
+    companySortBy: 'stage', // 'stage' | 'cap_desc' | 'per_asc' | 'ey_desc' | 'opm_desc'
+    liveQuotes: {}, // { [ticker]: { price, changePct, per, eps, marketCap, currency, marketTime, source } }
+    liveStatus: 'idle', // 'idle' | 'loading' | 'live' | 'fallback'
+    liveFetchedAt: null,
     mobileView: 'map', // 'map' | 'panel'
     activeMobileStage: 0,
     isPlaying: true,
@@ -167,6 +170,138 @@
     pulseSingleStage(stageIdx);
   }
 
+  function isPublicTicker(ticker) {
+    return Boolean(ticker && /^[A-Za-z0-9.\-^=]{1,16}$/.test(ticker));
+  }
+
+  function currencySymbol(cur) {
+    const map = {
+      USD: '$',
+      KRW: '₩',
+      JPY: '¥',
+      CNY: '¥',
+      EUR: '€',
+      HKD: 'HK$',
+      TWD: 'NT$',
+      CHF: 'CHF '
+    };
+    return map[cur] || (cur ? `${cur} ` : '$');
+  }
+
+  function fmtPrice(price, cur) {
+    if (price === null || price === undefined || !Number.isFinite(price)) return '—';
+    const sym = currencySymbol(cur);
+    if (cur === 'KRW' || cur === 'JPY') {
+      return `${sym}${Math.round(price).toLocaleString('en-US')}`;
+    }
+    return `${sym}${price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function fmtEpsValue(eps, cur) {
+    if (eps === null || eps === undefined || !Number.isFinite(eps)) return 'N/A';
+    const sign = eps < 0 ? '-' : '';
+    const abs = Math.abs(eps);
+    const sym = currencySymbol(cur);
+    if (cur === 'KRW' || cur === 'JPY') {
+      return `${sign}${sym}${Math.round(abs).toLocaleString('en-US')}`;
+    }
+    return `${sign}${sym}${abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function fmtMarketCap(cap, cur) {
+    if (!cap || !Number.isFinite(cap) || cap <= 0) return '—';
+    if (cur === 'KRW') {
+      if (cap >= 1e12) return `₩${(cap / 1e12).toFixed(1)}조`;
+      if (cap >= 1e8) return `₩${Math.round(cap / 1e8).toLocaleString('en-US')}억`;
+      return `₩${Math.round(cap).toLocaleString('en-US')}`;
+    }
+    const sym = currencySymbol(cur);
+    if (cap >= 1e12) return `${sym}${(cap / 1e12).toFixed(2)}T`;
+    if (cap >= 1e9) return `${sym}${(cap / 1e9).toFixed(1)}B`;
+    if (cap >= 1e6) return `${sym}${(cap / 1e6).toFixed(0)}M`;
+    return `${sym}${Math.round(cap).toLocaleString('en-US')}`;
+  }
+
+  function fmtChangeSpan(pct) {
+    if (pct === null || pct === undefined || !Number.isFinite(pct)) return '';
+    const cls = pct > 0.05 ? 'up' : pct < -0.05 ? 'down' : 'flat';
+    const sign = pct > 0 ? '+' : '';
+    return `<span class="chg-badge ${cls}">${sign}${pct.toFixed(1)}%</span>`;
+  }
+
+  function fmtLiveTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function buildLiveStatusHtml(compact = false) {
+    if (state.liveStatus === 'loading') {
+      return `<span class="live-pill is-loading"><span class="live-dot"></span>실시간 연동 중…</span>`;
+    }
+    if (state.liveStatus === 'live') {
+      const t = fmtLiveTime(state.liveFetchedAt);
+      return `
+        <span class="live-pill is-live"><span class="live-dot"></span>LIVE ${compact ? '' : '· ' + t}</span>
+        <button class="refresh-mini-btn" data-live-refresh="1" title="실시간 시세·PER 새로고침">↻ 갱신</button>
+      `;
+    }
+    return `
+      <span class="live-pill"><span class="live-dot"></span>기준치</span>
+      <button class="refresh-mini-btn" data-live-refresh="1" title="실시간 시세 다시 시도">↻ 연동</button>
+    `;
+  }
+
+  async function fetchLiveQuotes(forceRefresh = false) {
+    if (window.location.protocol === 'file:') {
+      state.liveStatus = 'fallback';
+      return;
+    }
+
+    const ind = getIndustry();
+    const raw = COMPANIES_DB[ind.id] || [];
+    const tickers = [...new Set(raw.map((c) => c.ticker).filter(isPublicTicker))];
+    if (!tickers.length) return;
+
+    const needed = forceRefresh
+      ? tickers
+      : tickers.filter((t) => !state.liveQuotes[t]);
+
+    if (!needed.length) {
+      state.liveStatus = 'live';
+      return;
+    }
+
+    state.liveStatus = 'loading';
+    renderInspector();
+    if (state.companyModalOpen) renderCompanyModal();
+
+    try {
+      const qs = `symbols=${encodeURIComponent(needed.join(','))}${forceRefresh ? '&refresh=1' : ''}`;
+      const res = await fetch(`/api/quotes?${qs}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const map = json?.quotes || {};
+      let hitCount = 0;
+      for (const [sym, q] of Object.entries(map)) {
+        if (q && q.price !== null) {
+          state.liveQuotes[sym] = q;
+          hitCount++;
+        }
+      }
+      state.liveFetchedAt = json?.fetchedAt || Date.now();
+      state.liveStatus = hitCount > 0 || tickers.some((t) => state.liveQuotes[t]) ? 'live' : 'fallback';
+    } catch (err) {
+      state.liveStatus = tickers.some((t) => state.liveQuotes[t]) ? 'live' : 'fallback';
+    }
+
+    renderInspector();
+    if (state.companyModalOpen) renderCompanyModal();
+  }
+
   function getIndustryCompanies() {
     const ind = getIndustry();
     const raw = COMPANIES_DB[ind.id] || [];
@@ -176,13 +311,34 @@
     return raw.map((c) => {
       const node = byId[c.nodeId];
       const valRes = valuation && valuation.byId ? valuation.byId[c.nodeId] : null;
-      const earningsYield = c.per && c.per > 0 ? 100 / c.per : null;
+      const q = isPublicTicker(c.ticker) ? state.liveQuotes[c.ticker] : null;
+
+      const isLive = Boolean(q && q.price !== null);
+      const livePer =
+        q && q.per && q.per > 0
+          ? q.per
+          : q && q.price && q.eps && q.eps > 0
+            ? q.price / q.eps
+            : null;
+      const effectivePer = livePer !== null ? livePer : c.per;
+      const effectiveEps =
+        q && typeof q.eps === 'number' ? fmtEpsValue(q.eps, q.currency) : c.eps;
+      const earningsYield = effectivePer && effectivePer > 0 ? 100 / effectivePer : null;
+
       return {
         ...c,
         node,
         stage: node ? node.stage : 0,
         productName: node ? node.productName : '-',
         globalVaShare: valRes ? valRes.globalVaShare : 0,
+        isLive,
+        price: q ? q.price : null,
+        changePct: q ? q.changePct : null,
+        currency: q ? q.currency : null,
+        marketCap: q ? q.marketCap : null,
+        quoteSource: q ? q.source : null,
+        per: effectivePer,
+        eps: effectiveEps,
         earningsYield
       };
     });
@@ -1019,13 +1175,16 @@
     const miniCoHtml = companies
       .map((c) => {
         const letter = STAGE_LETTERS[c.stage] || 'A';
+        const priceLine = c.isLive
+          ? `${fmtPrice(c.price, c.currency)}${fmtChangeSpan(c.changePct)}${c.marketCap ? ` · 시총 ${fmtMarketCap(c.marketCap, c.currency)}` : ''}`
+          : `${c.ticker} · ${c.productName}`;
         return `
           <button class="mini-co-row" data-jump="${c.nodeId}" title="${c.productName} 노드로 이동">
             <div class="mini-co-left">
               <span class="wp-circle navy">${letter}</span>
               <div class="wp-texts">
-                <div class="mini-co-name">${c.name}</div>
-                <div class="mini-co-sub">${c.ticker} · ${c.productName}</div>
+                <div class="mini-co-name">${c.name} <span class="co-ticker">${c.ticker}</span></div>
+                <div class="mini-co-sub">${priceLine}</div>
               </div>
             </div>
             <div class="mini-co-metrics">
@@ -1092,12 +1251,14 @@
       <!-- Card 3: Value Chain Company List (PER & Earnings Yield) -->
       <div class="paper-card">
         <div class="card-meta-bar">
-          <span class="micro-label">COMPANY LIST · PER &amp; 주당 이익률</span>
-          <span class="card-meta-right">${companies.length}개 주요 기업</span>
+          <span class="micro-label">COMPANY LIST · LIVE VALUATION</span>
+          <div style="display:flex;align-items:center;gap:5px;">
+            ${buildLiveStatusHtml(true)}
+          </div>
         </div>
         <div class="mini-co-list">${miniCoHtml}</div>
         <button class="open-full-list-btn" id="btnOpenCompanyModal">
-          📋 전체 기업 표 보기 (PER · 주당 이익률 · EPS · 영업이익률)
+          📋 전체 기업 표 보기 (실시간 주가 · 시총 · PER · 주당 이익률)
         </button>
       </div>
 
@@ -1195,6 +1356,13 @@
     if (openModalBtn) {
       openModalBtn.addEventListener('click', openCompanyModal);
     }
+
+    els.inspectorContent.querySelectorAll('[data-live-refresh]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fetchLiveQuotes(true);
+      });
+    });
   }
 
   function buildNodeLiveMetricsHtml(ind, res) {
@@ -1369,7 +1537,11 @@
               <div class="mini-co-left">
                 <div class="wp-texts">
                   <div class="mini-co-name">${c.name} <span class="co-ticker">${c.ticker}</span></div>
-                  <div class="mini-co-sub">EPS ${c.eps} · 영업이익률 ${c.opm !== null && c.opm !== undefined ? c.opm.toFixed(1) + '%' : 'N/A'}</div>
+                  <div class="mini-co-sub">${
+                    c.isLive
+                      ? `${fmtPrice(c.price, c.currency)}${fmtChangeSpan(c.changePct)}${c.marketCap ? ` · 시총 ${fmtMarketCap(c.marketCap, c.currency)}` : ''} · EPS ${c.eps}`
+                      : `EPS ${c.eps} · 영업이익률 ${c.opm !== null && c.opm !== undefined ? c.opm.toFixed(1) + '%' : 'N/A'}`
+                  }</div>
                 </div>
               </div>
               <div class="mini-co-metrics">
@@ -1530,7 +1702,9 @@
         : allCompanies.filter((c) => c.stage === Number(state.companyStageFilter));
 
     // Sort
-    if (state.companySortBy === 'per_asc') {
+    if (state.companySortBy === 'cap_desc') {
+      list.sort((a, b) => (b.marketCap || 0) - (a.marketCap || 0));
+    } else if (state.companySortBy === 'per_asc') {
       list.sort((a, b) => (a.per || 9999) - (b.per || 9999));
     } else if (state.companySortBy === 'ey_desc') {
       list.sort((a, b) => (b.earningsYield ?? -1) - (a.earningsYield ?? -1));
@@ -1551,10 +1725,11 @@
     ].join('');
 
     const sortOptions = [
-      { id: 'stage', label: '밸류체인 단계순' },
+      { id: 'stage', label: '단계순' },
+      { id: 'cap_desc', label: '시총순' },
       { id: 'per_asc', label: 'PER 낮은순' },
-      { id: 'ey_desc', label: '주당 이익률 높은순' },
-      { id: 'opm_desc', label: '영업이익률 높은순' }
+      { id: 'ey_desc', label: '주당 이익률순' },
+      { id: 'opm_desc', label: '영업이익률순' }
     ];
     const sortHtml = sortOptions
       .map(
@@ -1581,6 +1756,12 @@
           typeof c.opm === 'number'
             ? `<span style="font-weight:700;color:${c.opm >= 15 ? '#C74626' : c.opm < 0 ? '#B91C1C' : 'var(--ink-primary)'};">${c.opm.toFixed(1)}%</span>`
             : `<span style="color:var(--ink-muted);">—</span>`;
+        const priceDisplay = c.isLive
+          ? `<strong>${fmtPrice(c.price, c.currency)}</strong>${fmtChangeSpan(c.changePct)}`
+          : `<span style="color:var(--ink-muted);">—</span>`;
+        const capDisplay = c.marketCap
+          ? `<span style="font-weight:700;">${fmtMarketCap(c.marketCap, c.currency)}</span>`
+          : `<span style="color:var(--ink-muted);">—</span>`;
 
         return `
           <tr data-co-jump="${c.nodeId}">
@@ -1593,6 +1774,8 @@
               <div style="font-weight:700;">${c.productName}</div>
               <div style="font-size:10px;color:var(--ink-muted);">전체 부가가치 기여 ${c.globalVaShare.toFixed(1)}%</div>
             </td>
+            <td class="num">${priceDisplay}</td>
+            <td class="num">${capDisplay}</td>
             <td class="num">${perDisplay}</td>
             <td class="num">${eyDisplay}</td>
             <td class="num" style="font-weight:700;">${c.eps}</td>
@@ -1607,6 +1790,12 @@
         const perTxt = c.per && c.per > 0 ? `PER ${c.per.toFixed(1)}x` : c.status || 'N/A';
         const eyTxt = c.earningsYield !== null ? `이익률 ${c.earningsYield.toFixed(1)}%` : '이익률 —';
         const opmTxt = typeof c.opm === 'number' ? `OPM ${c.opm.toFixed(1)}%` : 'OPM —';
+        const livePriceHtml = c.isLive
+          ? `<div class="co-m-price-row">
+               <span>현재가 <strong>${fmtPrice(c.price, c.currency)}</strong>${fmtChangeSpan(c.changePct)}</span>
+               <span class="co-m-cap">${c.marketCap ? `시총 ${fmtMarketCap(c.marketCap, c.currency)}` : ''}</span>
+             </div>`
+          : '';
         return `
           <button class="co-m-card" data-co-jump="${c.nodeId}">
             <div class="co-m-top">
@@ -1620,6 +1809,7 @@
                 <span class="co-m-pill ey">${eyTxt}</span>
               </div>
             </div>
+            ${livePriceHtml}
             <div class="co-m-bottom">
               <span class="co-m-prod">${c.productName} · 기여 ${c.globalVaShare.toFixed(1)}%</span>
               <span class="co-m-subnums">EPS ${c.eps} · ${opmTxt}</span>
@@ -1632,10 +1822,13 @@
     els.companyModal.innerHTML = `
       <div class="co-modal-head">
         <div>
-          <div class="micro-label">VALUE CHAIN EQUITY DIRECTORY</div>
-          <h2 class="editorial-title kr-title" style="margin-top:2px;">${ind.name} — 참여 기업 리스트 &amp; 밸류에이션</h2>
+          <div class="micro-label">VALUE CHAIN LIVE EQUITY DIRECTORY</div>
+          <h2 class="editorial-title kr-title" style="margin-top:2px;">${ind.name} — 기업 리스트 &amp; 실시간 가치</h2>
         </div>
-        <button class="back-chip" id="btnCloseCompanyModal">✕ 닫기</button>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+          ${buildLiveStatusHtml(isMobileViewport())}
+          <button class="back-chip" id="btnCloseCompanyModal">✕ 닫기</button>
+        </div>
       </div>
 
       <div class="co-modal-summary">
@@ -1666,17 +1859,19 @@
         <table class="co-table">
           <thead>
             <tr>
-              <th style="width:52px;">단계</th>
+              <th style="width:48px;">단계</th>
               <th>기업명 · 티커</th>
               <th>밸류체인 담당 제품</th>
+              <th class="num">현재가 (등락)</th>
+              <th class="num">시가총액</th>
               <th class="num">PER</th>
-              <th class="num">주당 이익률 (E/P)</th>
+              <th class="num">주당 이익률</th>
               <th class="num">EPS</th>
               <th class="num">영업이익률</th>
             </tr>
           </thead>
           <tbody>
-            ${rowsHtml || '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--ink-muted);">해당 단계에 등록된 기업이 없습니다.</td></tr>'}
+            ${rowsHtml || '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--ink-muted);">해당 단계에 등록된 기업이 없습니다.</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -1686,12 +1881,19 @@
       </div>
 
       <div class="co-footnote">
-        <span>* 주당 이익률(Earnings Yield, E/P) = EPS ÷ 주가 = 1 ÷ PER (%). 기업 행을 클릭하면 밸류체인 맵에서 해당 노드로 바로 이동합니다.</span>
-        <span>참고용 시뮬레이션 추정 데이터 (실시간 시세 아님)</span>
+        <span>* 실시간 주가·시가총액·PER·EPS는 Yahoo Finance / Naver Finance API 연동(60초 캐시)이며, 주당 이익률(E/P) = 1 ÷ PER (%) 자동 산출됩니다.</span>
+        <span>${state.liveStatus === 'live' ? `마지막 갱신: ${fmtLiveTime(state.liveFetchedAt)}` : '오프라인/미지원 종목은 기준치 표시'}</span>
       </div>
     `;
 
     document.getElementById('btnCloseCompanyModal').addEventListener('click', closeCompanyModal);
+
+    els.companyModal.querySelectorAll('[data-live-refresh]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fetchLiveQuotes(true);
+      });
+    });
 
     els.companyModal.querySelectorAll('[data-co-stage]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1934,6 +2136,7 @@
     renderIndustryTabs();
     buildWorldGraph();
     fitToViewport();
+    fetchLiveQuotes(false);
   }
 
   function applyScenario(scenarioId) {
@@ -2155,6 +2358,7 @@
     fitToViewport(false);
     requestAnimationFrame(() => fitToViewport(false));
     requestAnimationFrame(animateLoop);
+    fetchLiveQuotes(false);
   }
 
   init();
