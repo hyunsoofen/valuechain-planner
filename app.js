@@ -1602,6 +1602,33 @@
       })
       .join('');
 
+    const mobileCardsHtml = list
+      .map((c) => {
+        const perTxt = c.per && c.per > 0 ? `PER ${c.per.toFixed(1)}x` : c.status || 'N/A';
+        const eyTxt = c.earningsYield !== null ? `이익률 ${c.earningsYield.toFixed(1)}%` : '이익률 —';
+        const opmTxt = typeof c.opm === 'number' ? `OPM ${c.opm.toFixed(1)}%` : 'OPM —';
+        return `
+          <button class="co-m-card" data-co-jump="${c.nodeId}">
+            <div class="co-m-top">
+              <div class="co-m-title-wrap">
+                <span class="stage-letter-dot">${STAGE_LETTERS[c.stage]}</span>
+                <span class="co-m-name">${c.name}</span>
+                <span class="co-ticker">${c.ticker}</span>
+              </div>
+              <div class="co-m-badges">
+                <span class="co-m-pill">${perTxt}</span>
+                <span class="co-m-pill ey">${eyTxt}</span>
+              </div>
+            </div>
+            <div class="co-m-bottom">
+              <span class="co-m-prod">${c.productName} · 기여 ${c.globalVaShare.toFixed(1)}%</span>
+              <span class="co-m-subnums">EPS ${c.eps} · ${opmTxt}</span>
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+
     els.companyModal.innerHTML = `
       <div class="co-modal-head">
         <div>
@@ -1613,19 +1640,19 @@
 
       <div class="co-modal-summary">
         <div class="co-kpi-box">
-          <div class="micro-label">LISTED / TOTAL</div>
-          <div class="metric-num" style="margin-top:3px;">${validPer.length}<span class="metric-unit">/ ${allCompanies.length}개사</span></div>
+          <div class="micro-label">기업 수</div>
+          <div class="metric-num" style="margin-top:3px;">${validPer.length}<span class="metric-unit">/${allCompanies.length}</span></div>
         </div>
         <div class="co-kpi-box">
-          <div class="micro-label">AVERAGE PER</div>
+          <div class="micro-label">평균 PER</div>
           <div class="metric-num" style="margin-top:3px;">${avgPer ? avgPer.toFixed(1) + 'x' : '—'}</div>
         </div>
         <div class="co-kpi-box">
-          <div class="micro-label">AVG 주당 이익률 (E/P)</div>
+          <div class="micro-label">주당 이익률</div>
           <div class="metric-num coral" style="margin-top:3px;">${avgEy ? avgEy.toFixed(1) + '%' : '—'}</div>
         </div>
         <div class="co-kpi-box">
-          <div class="micro-label">AVG 영업이익률 (OPM)</div>
+          <div class="micro-label">영업이익률</div>
           <div class="metric-num" style="margin-top:3px;">${avgOpm !== null ? avgOpm.toFixed(1) + '%' : '—'}</div>
         </div>
       </div>
@@ -1652,6 +1679,10 @@
             ${rowsHtml || '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--ink-muted);">해당 단계에 등록된 기업이 없습니다.</td></tr>'}
           </tbody>
         </table>
+      </div>
+
+      <div class="co-mobile-list">
+        ${mobileCardsHtml || '<div style="text-align:center;padding:24px;color:var(--ink-muted);font-size:12px;">해당 단계에 등록된 기업이 없습니다.</div>'}
       </div>
 
       <div class="co-footnote">

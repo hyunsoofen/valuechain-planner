@@ -1683,6 +1683,10 @@ input[type="range"].alpine-slider::-webkit-slider-thumb {
   background: rgba(255, 255, 255, 0.56);
 }
 
+.co-mobile-list {
+  display: none;
+}
+
 .co-table {
   width: 100%;
   border-collapse: collapse;
@@ -1978,28 +1982,197 @@ input[type="range"].alpine-slider::-webkit-slider-thumb {
     padding: 10px 12px 14px;
   }
 
-  /* Responsive Company Modal */
+  /* Responsive Company Modal — Compact Controls + Full Vertical List Scroll */
   .company-overlay {
-    padding: 10px;
+    padding: 0;
+    align-items: flex-end;
   }
 
   .company-modal {
-    max-height: 92dvh;
-    padding: 14px;
-    border-radius: 16px;
-    gap: 10px;
+    width: 100%;
+    height: 94dvh;
+    max-height: 94dvh;
+    padding: 12px 13px 16px;
+    border-radius: 18px 18px 0 0;
+    gap: 8px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .co-modal-head {
+    position: sticky;
+    top: -12px;
+    z-index: 5;
+    background: var(--paper-top);
+    padding: 8px 0 6px;
+    margin: -8px 0 -2px;
+    border-bottom: 1px solid rgba(20, 29, 47, 0.08);
+    align-items: center;
+  }
+
+  .co-modal-head .micro-label {
+    display: none;
+  }
+
+  .co-modal-head .editorial-title.kr-title {
+    font-size: 14.5px;
+    margin-top: 0 !important;
   }
 
   .co-modal-summary {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .co-kpi-box {
+    padding: 6px 6px;
+    border-radius: 9px;
+    text-align: center;
+  }
+
+  .co-kpi-box .micro-label {
+    font-size: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .co-kpi-box .metric-num {
+    font-size: 12.5px;
+    justify-content: center;
+    margin-top: 2px !important;
+  }
+
+  .co-kpi-box .metric-unit {
+    font-size: 9px;
+  }
+
+  .co-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .co-filter-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px;
+    padding-bottom: 1px;
+  }
+
+  .co-filter-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .co-toolbar .scenario-chip {
+    padding: 3.5px 8px;
+    font-size: 10.5px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Switch wide table to clean full-height mobile cards */
+  .co-table-wrap {
+    display: none;
+  }
+
+  .co-mobile-list {
+    display: flex;
+    flex-direction: column;
     gap: 7px;
   }
 
-  .co-table-wrap {
-    overflow-x: auto;
+  .co-m-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 11px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(20, 29, 47, 0.09);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    width: 100%;
   }
 
-  .co-table {
-    min-width: 600px;
+  .co-m-card:active {
+    background: rgba(232, 94, 59, 0.1);
+    border-color: rgba(232, 94, 59, 0.45);
+  }
+
+  .co-m-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .co-m-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .co-m-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .co-m-badges {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .co-m-pill {
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(20, 29, 47, 0.07);
+    color: var(--ink-primary);
+  }
+
+  .co-m-pill.ey {
+    background: rgba(232, 94, 59, 0.14);
+    color: #C74626;
+  }
+
+  .co-m-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+    padding-top: 5px;
+    border-top: 1px solid rgba(20, 29, 47, 0.06);
+  }
+
+  .co-m-prod {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .co-m-subnums {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .co-footnote {
+    font-size: 10px;
+    padding-bottom: 6px;
   }
 }
