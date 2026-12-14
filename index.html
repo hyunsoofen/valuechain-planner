@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ValueChain Planner — 인더스트리별 밸류체인 시뮬레이션</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500;1,6..72,600&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Midnight Studio Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M3 18L9.5 7L14.2 13.5L17.2 9.5L21 18H3Z" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>ValueChain Planner</h1>
+          <span class="brand-sub">Elevation of Value · 다중 조합 시뮬레이터</span>
+        </div>
+      </div>
+
+      <nav class="industry-tabs" id="industryTabs" aria-label="인더스트리 선택"></nav>
+
+      <div class="topbar-actions">
+        <button id="btnCompanyDrawer" class="top-pill primary-paper" title="밸류체인 참여 기업 리스트 및 PER·주당 이익률 전체 보기">
+          <span>📋 기업 리스트 · PER</span>
+        </button>
+        <button id="btnVaSpotlight" class="top-pill toggle active" title="부가가치 창출 비중이 높은 핵심 거점을 강조 표시">
+          <span class="pill-dot"></span>
+          <span>부가가치 강조</span>
+        </button>
+        <button id="btnWeightToggle" class="top-pill toggle active" title="연결선 두께를 전달 가치(금액)에 비례해 표시">
+          <span class="pill-dot"></span>
+          <span>가치 비례 루트</span>
+        </button>
+        <button id="btnResetOverrides" class="top-pill danger hidden" title="모든 시뮬레이션 조정값 초기화">
+          ↺ 기준값 복원
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile View Switcher (visible only on narrow screens) -->
+    <div class="mobile-view-bar" id="mobileViewBar">
+      <button class="mobile-tab active" data-mobile-view="map" id="btnMobileMap">🗺️ 밸류체인 맵</button>
+      <button class="mobile-tab" data-mobile-view="panel" id="btnMobilePanel">📊 분석 · 시뮬레이터</button>
+    </div>
+
+    <!-- Main Studio Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Left/Center: Topographic Elevation Value-Chain Map -->
+      <section class="canvas-panel">
+        <div class="viewport" id="viewport">
+          <!-- Subtle ambient studio lighting -->
+          <div class="ambient-glow" aria-hidden="true"></div>
+
+          <div class="world" id="world">
+            <!-- Topographic contour slab backdrop -->
+            <svg class="topo-svg" id="topoSvg"></svg>
+            <div class="stage-columns" id="stageColumns"></div>
+            <svg class="edges-svg" id="edgesSvg">
+              <defs id="svgDefs"></defs>
+              <g id="edgesGroup"></g>
+              <g id="particlesGroup"></g>
+            </svg>
+            <div class="nodes-layer" id="nodesLayer"></div>
+            <svg class="labels-svg" id="labelsSvg">
+              <g id="edgeLabelsGroup"></g>
+            </svg>
+          </div>
+
+          <!-- Floating Wave Progress Callout -->
+          <div class="wave-banner hidden" id="waveBanner">
+            <span class="wave-beacon"></span>
+            <span id="waveBannerText"></span>
+          </div>
+
+          <!-- Floating Bottom-Left Legend Pill (Desktop) -->
+          <div class="canvas-legend" id="canvasLegend"></div>
+
+          <!-- Mobile Quick Stage Jump Bar (A~E + Full Fit) -->
+          <div class="mobile-stage-bar" id="mobileStageBar"></div>
+
+          <!-- Floating Bottom-Right Zoom Pill -->
+          <div class="zoom-controls">
+            <button id="btnZoomOut" class="zoom-btn" title="축소">−</button>
+            <span id="zoomPercent" class="zoom-percent">100%</span>
+            <button id="btnZoomIn" class="zoom-btn" title="확대">+</button>
+            <span class="zoom-divider"></span>
+            <button id="btnFitView" class="zoom-btn fit" title="전체 밸류체인 한눈에 맞추기">한눈에 보기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Floating Matte Alabaster Architectural Card Stack -->
+      <aside class="inspector" id="inspector">
+        <div class="inspector-stack" id="inspectorContent"></div>
+      </aside>
+    </main>
+
+    <!-- Floating Alabaster Company Valuation List Overlay -->
+    <div class="company-overlay hidden" id="companyOverlay" role="dialog" aria-modal="true" aria-label="밸류체인 참여 기업 리스트">
+      <div class="company-modal" id="companyModal"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
