@@ -281,7 +281,6 @@ html, body {
   top: 0;
   left: 0;
   transform-origin: 0 0;
-  will-change: transform;
 }
 
 .topo-svg {
@@ -340,8 +339,8 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding: 12px 15px 11px;
-  border-bottom: 1px solid rgba(203, 218, 240, 0.14);
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid rgba(203, 218, 240, 0.16);
 }
 
 .stage-col-top {
@@ -359,20 +358,20 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-on-dark-muted);
+  letter-spacing: 0.06em;
+  color: #CBD5E1;
 }
 
 .stage-letter-dot {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--coral);
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -381,11 +380,11 @@ html, body {
 }
 
 .stage-col-header h3 {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #EEF3FA;
+  font-size: 15px;
+  font-weight: 800;
+  color: #FFFFFF;
   margin-top: 3px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .stage-col-va-box {
@@ -395,19 +394,19 @@ html, body {
 
 .stage-col-added {
   display: block;
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: #FF8E6E;
+  color: #FF9C7E;
   line-height: 1.15;
 }
 
 .stage-col-elev {
   display: block;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-on-dark-muted);
+  color: #CBD5E1;
   margin-top: 2px;
 }
 
@@ -419,9 +418,9 @@ html, body {
 
 .stage-va-track {
   flex: 1;
-  height: 5px;
+  height: 6px;
   border-radius: 999px;
-  background: rgba(11, 18, 32, 0.55);
+  background: rgba(11, 18, 32, 0.58);
   overflow: hidden;
 }
 
@@ -433,11 +432,11 @@ html, body {
 }
 
 .stage-va-share-txt {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: #FFD3C6;
-  min-width: 36px;
+  color: #FFE4DB;
+  min-width: 40px;
   text-align: right;
 }
 
@@ -472,17 +471,17 @@ html, body {
 }
 
 .edge-label-bg {
-  fill: #EEF2F8;
-  stroke: rgba(20, 29, 47, 0.14);
-  stroke-width: 1;
+  fill: #FFFFFF;
+  stroke: rgba(15, 23, 42, 0.22);
+  stroke-width: 1.2;
   filter: drop-shadow(0 6px 14px rgba(5, 10, 24, 0.45));
 }
 
 .edge-label-text {
-  fill: #141D2F;
-  font-size: 10px;
+  fill: #091120;
+  font-size: 11.5px;
   font-family: var(--font-sans);
-  font-weight: 700;
+  font-weight: 800;
   text-anchor: middle;
   dominant-baseline: central;
 }
@@ -496,26 +495,27 @@ html, body {
 
 .vc-node {
   position: absolute;
-  width: 276px;
+  width: 264px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border-radius: var(--radius-node);
-  background: linear-gradient(180deg, var(--paper-top) 0%, var(--paper-base) 100%);
-  border: 1px solid var(--paper-border);
-  box-shadow: var(--shadow-node);
-  padding: 11px 13px 10px;
-  color: var(--ink-primary);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F5F8FC 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 3px 0 rgba(148, 163, 184, 0.55),
+    0 14px 28px rgba(4, 9, 22, 0.48);
+  padding: 12px 13px 11px;
+  color: #091120;
   cursor: pointer;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, opacity 0.22s ease, border-color 0.2s ease;
 }
 
 .vc-node.va-hotspot {
-  border-color: rgba(232, 94, 59, 0.72);
+  border-color: rgba(220, 76, 40, 0.85);
   box-shadow:
-    inset 0 1px 0 #fff,
     0 3px 0 rgba(214, 112, 82, 0.65),
-    0 0 26px rgba(232, 94, 59, 0.28),
+    0 0 26px rgba(232, 94, 59, 0.3),
     0 16px 32px rgba(5, 10, 24, 0.52);
 }
 
@@ -523,35 +523,25 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 800;
   color: #9A3412;
-  background: linear-gradient(180deg, #FFE4B5, #FBD195);
-  border: 1px solid rgba(232, 94, 59, 0.35);
+  background: linear-gradient(180deg, #FFE6BA, #FCCD88);
+  border: 1px solid rgba(220, 76, 40, 0.4);
   flex-shrink: 0;
 }
 
-.node-activity-snippet {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--ink-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-bottom: 6px;
-}
-
-/* Value-Add Engine Box inside Alabaster Node */
+/* Value-Add Engine Box inside Pure-White Node */
 .node-economics {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 7px 9px;
+  padding: 8px 9px;
   border-radius: 9px;
-  background: rgba(206, 217, 234, 0.52);
-  border: 1px solid rgba(20, 29, 47, 0.08);
+  background: #EDF2F8;
+  border: 1px solid rgba(15, 23, 42, 0.1);
 }
 
 .econ-flow-row {
@@ -563,46 +553,47 @@ html, body {
 }
 
 .econ-in {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--ink-secondary);
+  color: #334155;
 }
 
 .econ-arrow {
-  font-size: 9.5px;
-  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748B;
 }
 
 .econ-va-pill {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: var(--coral);
-  color: #fff;
-  font-size: 11px;
+  background: #DC4C28;
+  color: #FFFFFF;
+  font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: -0.01em;
-  box-shadow: 0 2px 7px rgba(232, 94, 59, 0.35);
+  letter-spacing: -0.015em;
+  box-shadow: 0 2px 6px rgba(220, 76, 40, 0.35);
 }
 
 .econ-va-pill.base-origin {
-  background: #334155;
+  background: #1E293B;
   box-shadow: none;
 }
 
 .econ-shock-tag {
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 800;
   color: #B91C1C;
   margin-left: 2px;
 }
 
 .econ-total {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
-  color: var(--ink-primary);
+  color: #091120;
   letter-spacing: -0.02em;
 }
 
@@ -612,16 +603,16 @@ html, body {
   height: 8px;
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(20, 29, 47, 0.12);
+  background: rgba(15, 23, 42, 0.14);
 }
 
 .vs-input {
-  background: #7B8CA8;
+  background: #64748B;
   transition: width 0.25s ease;
 }
 
 .vs-added {
-  background: linear-gradient(90deg, #E85E3B, #F58458);
+  background: linear-gradient(90deg, #DC4C28, #F4724D);
   transition: width 0.25s ease;
 }
 
@@ -634,17 +625,18 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
-  color: var(--ink-secondary);
+  color: #334155;
 }
 
 .va-share-global {
-  color: var(--ink-primary);
+  color: #091120;
+  font-weight: 800;
 }
 
 .va-ratio-tag {
-  color: #C74626;
+  color: #C2410C;
   font-weight: 800;
 }
 
@@ -715,10 +707,10 @@ html, body {
 }
 
 .node-company {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--ink-muted);
-  letter-spacing: 0.01em;
+  color: #334155;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -730,11 +722,11 @@ html, body {
   gap: 3px;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 800;
   color: #fff;
-  background: var(--coral);
-  box-shadow: 0 2px 6px rgba(232, 94, 59, 0.35);
+  background: #DC4C28;
+  box-shadow: 0 2px 6px rgba(220, 76, 40, 0.35);
   flex-shrink: 0;
 }
 
@@ -748,12 +740,12 @@ html, body {
 }
 
 .node-product {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
-  color: var(--ink-primary);
+  color: #091120;
   line-height: 1.28;
-  letter-spacing: -0.02em;
-  margin-bottom: 4px;
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
 }
 
 /* Waypoint Pin Ports */
@@ -897,9 +889,21 @@ html, body {
   background: var(--paper-recessed);
 }
 
+.zoom-btn.crisp {
+  font-size: 11px;
+  font-weight: 800;
+  color: #091120;
+  background: rgba(20, 29, 47, 0.08);
+}
+
+.zoom-btn.crisp.active {
+  background: #141D2F;
+  color: #FFFFFF;
+}
+
 .zoom-btn.fit {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--coral);
 }
 
@@ -921,14 +925,18 @@ html, body {
 
 /* ==================== FLOATING ALABASTER CARD STACK (INSPECTOR) ==================== */
 .inspector {
-  width: 410px;
+  width: 376px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 14px 18px 16px 8px;
+  padding: 14px 16px 16px 6px;
   background: transparent;
   z-index: 15;
+}
+
+.workspace.panel-collapsed .inspector {
+  display: none;
 }
 
 .inspector-stack {
@@ -1948,7 +1956,8 @@ input[type="range"].alpine-slider::-webkit-slider-thumb {
     gap: 4px;
   }
 
-  #btnWeightToggle {
+  #btnWeightToggle,
+  .desktop-only {
     display: none;
   }
 

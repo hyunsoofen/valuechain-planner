@@ -7,14 +7,14 @@
   const STAGE_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   // Layout geometry constants
-  const NODE_W = 276;
-  const NODE_H = 166;
-  const COL_PAD_X = 20;
+  const NODE_W = 264;
+  const NODE_H = 152;
+  const COL_PAD_X = 14;
   const COL_W = NODE_W + COL_PAD_X * 2;
-  const COL_GAP = 104;
-  const ROW_GAP = 22;
-  const STAGE_HEADER_H = 88;
-  const WORLD_PAD = 40;
+  const COL_GAP = 64;
+  const ROW_GAP = 20;
+  const STAGE_HEADER_H = 92;
+  const WORLD_PAD = 28;
 
   // Application state
   const state = {
@@ -25,6 +25,7 @@
     hoveredNodeId: null,
     vaSpotlight: true,
     weightedEdges: true,
+    panelCollapsed: false,
     companyModalOpen: false,
     companyStageFilter: 'all',
     companySortBy: 'stage', // 'stage' | 'cap_desc' | 'per_asc' | 'ey_desc' | 'opm_desc'
@@ -65,6 +66,8 @@
     btnCompanyDrawer: document.getElementById('btnCompanyDrawer'),
     btnVaSpotlight: document.getElementById('btnVaSpotlight'),
     btnWeightToggle: document.getElementById('btnWeightToggle'),
+    btnTogglePanel: document.getElementById('btnTogglePanel'),
+    panelToggleLabel: document.getElementById('panelToggleLabel'),
     btnResetOverrides: document.getElementById('btnResetOverrides'),
     companyOverlay: document.getElementById('companyOverlay'),
     companyModal: document.getElementById('companyModal'),
@@ -88,6 +91,7 @@
     waveBannerText: document.getElementById('waveBannerText'),
     btnZoomOut: document.getElementById('btnZoomOut'),
     btnZoomIn: document.getElementById('btnZoomIn'),
+    btnZoom100: document.getElementById('btnZoom100'),
     btnFitView: document.getElementById('btnFitView'),
     zoomPercent: document.getElementById('zoomPercent'),
     inspectorContent: document.getElementById('inspectorContent')
@@ -161,9 +165,9 @@
     renderMobileStageBar();
 
     const sr = layout.stageRects[stageIdx];
-    const scaleByWidth = (rect.width - 28) / (sr.w + 40);
-    const scaleByHeight = (rect.height - 68) / sr.h;
-    state.scale = Math.max(0.42, Math.min(0.95, Math.min(scaleByWidth, scaleByHeight * 1.15)));
+    const scaleByWidth = (rect.width - 20) / (sr.w + 18);
+    const scaleByHeight = (rect.height - 64) / sr.h;
+    state.scale = Math.max(0.62, Math.min(1.0, Math.min(scaleByWidth, scaleByHeight * 1.2)));
     state.tx = (rect.width - sr.w * state.scale) / 2 - sr.x * state.scale;
     state.ty = Math.max(10, (rect.height - sr.h * state.scale) / 2 - sr.y * state.scale - 14);
     applyTransform();
@@ -766,7 +770,7 @@
 
       const dx = edge.x2 - edge.x1;
       const stageSpan = toNode.stage - fromNode.stage;
-      const cOffset = Math.max(48, dx * 0.45);
+      const cOffset = Math.max(36, dx * 0.44);
       const archY = stageSpan > 1 ? (edge.y1 < edge.y2 ? -36 : 36) : 0;
       const d = `M ${edge.x1} ${edge.y1} C ${edge.x1 + cOffset} ${edge.y1 + archY}, ${edge.x2 - cOffset} ${edge.y2 + archY}, ${edge.x2} ${edge.y2}`;
 
@@ -850,7 +854,6 @@
             </div>
           </div>
           <div class="node-product">${node.productName}</div>
-          <div class="node-activity-snippet" title="${node.valueAddActivity}">${node.valueAddActivity}</div>
         </div>
         <div class="node-economics">
           <div class="econ-flow-row" data-role="flowRow"></div>
@@ -982,11 +985,11 @@
 
       const labelStr = `${item.edge.role} · ${fmtMoney(flowVal, cur)}`;
       item.labelText.textContent = labelStr;
-      const estW = Math.max(88, labelStr.length * 7.2 + 22);
+      const estW = Math.max(96, labelStr.length * 8.2 + 24);
       item.labelRect.setAttribute('x', item.midPt.x - estW / 2);
-      item.labelRect.setAttribute('y', item.midPt.y - 11);
+      item.labelRect.setAttribute('y', item.midPt.y - 12);
       item.labelRect.setAttribute('width', estW);
-      item.labelRect.setAttribute('height', 22);
+      item.labelRect.setAttribute('height', 24);
     });
 
     updateHighlightStates();
@@ -2173,8 +2176,52 @@
 
   /* ==================== CAMERA: PAN, ZOOM, FIT ==================== */
   function applyTransform() {
-    els.world.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
+    const rx = Math.round(state.tx);
+    const ry = Math.round(state.ty);
+    const isNativeOne = Math.abs(state.scale - 1) < 0.005;
+    if (isNativeOne) {
+      els.world.style.transform = `translate(${rx}px, ${ry}px)`;
+    } else {
+      els.world.style.transform = `translate(${rx}px, ${ry}px) scale(${state.scale.toFixed(4)})`;
+    }
     els.zoomPercent.textContent = `${Math.round(state.scale * 100)}%`;
+    if (els.btnZoom100) {
+      els.btnZoom100.classList.toggle('active', Math.abs(state.scale - 1) < 0.02);
+    }
+  }
+
+  function zoomTo100() {
+    if (!layout) return;
+    const rect = els.viewport.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+
+    state.scale = 1;
+    if (state.selectedNodeId && layout.nodePos[state.selectedNodeId]) {
+      const pos = layout.nodePos[state.selectedNodeId];
+      state.tx = rect.width / 2 - (pos.x + pos.w / 2);
+      state.ty = rect.height / 2 - (pos.y + pos.h / 2);
+    } else {
+      state.tx = layout.worldW <= rect.width ? (rect.width - layout.worldW) / 2 : 16;
+      state.ty =
+        layout.worldH <= rect.height
+          ? (rect.height - layout.worldH) / 2
+          : 14;
+    }
+    applyTransform();
+  }
+
+  function toggleInspectorPanel() {
+    state.panelCollapsed = !state.panelCollapsed;
+    if (els.workspace) {
+      els.workspace.classList.toggle('panel-collapsed', state.panelCollapsed);
+    }
+    if (els.btnTogglePanel) {
+      els.btnTogglePanel.classList.toggle('active', state.panelCollapsed);
+    }
+    if (els.panelToggleLabel) {
+      els.panelToggleLabel.textContent = state.panelCollapsed ? '패널 열기' : '패널 접기';
+    }
+    requestAnimationFrame(() => fitToViewport(false));
   }
 
   function fitToViewport(forceWhole = false) {
@@ -2183,12 +2230,12 @@
     if (rect.width < 10 || rect.height < 10) return;
 
     if (isMobileViewport() && !forceWhole) {
-      // On mobile initial load, focus cleanly on Stage A/B at a readable scale so cards are crisp
+      // On mobile initial load, focus cleanly on Stage A at a crisp near-native scale
       const sr = layout.stageRects[0];
-      const scaleByWidth = (rect.width - 28) / (sr.w + 56);
-      const scaleByHeight = (rect.height - 68) / sr.h;
-      state.scale = Math.max(0.42, Math.min(0.88, Math.min(scaleByWidth, scaleByHeight * 1.15)));
-      state.tx = 16 - sr.x * state.scale;
+      const scaleByWidth = (rect.width - 20) / (sr.w + 20);
+      const scaleByHeight = (rect.height - 64) / sr.h;
+      state.scale = Math.max(0.62, Math.min(1.0, Math.min(scaleByWidth, scaleByHeight * 1.2)));
+      state.tx = 12 - sr.x * state.scale;
       state.ty = Math.max(8, (rect.height - sr.h * state.scale) / 2 - sr.y * state.scale - 14);
       state.activeMobileStage = 0;
       renderMobileStageBar();
@@ -2196,14 +2243,19 @@
       return;
     }
 
-    const padX = isMobileViewport() ? 10 : 24;
-    const padY = isMobileViewport() ? 18 : 28;
+    const padX = isMobileViewport() ? 10 : 18;
+    const padY = isMobileViewport() ? 18 : 20;
     const scaleX = (rect.width - padX * 2) / layout.worldW;
     const scaleY = (rect.height - padY * 2) / layout.worldH;
-    const minScale = isMobileViewport() ? 0.16 : 0.32;
-    state.scale = Math.max(minScale, Math.min(1.02, Math.min(scaleX, scaleY)));
+    const minScale = isMobileViewport() ? 0.16 : 0.34;
+    let targetScale = Math.max(minScale, Math.min(1.02, Math.min(scaleX, scaleY)));
+    // Snap near-100% fits to exact 1.0 for native razor-sharp text rendering
+    if (targetScale >= 0.96 && targetScale <= 1.04) {
+      targetScale = 1;
+    }
+    state.scale = targetScale;
     state.tx = (rect.width - layout.worldW * state.scale) / 2;
-    state.ty = Math.max(10, (rect.height - layout.worldH * state.scale) / 2 - 6);
+    state.ty = Math.max(10, (rect.height - layout.worldH * state.scale) / 2 - 4);
     applyTransform();
   }
 
@@ -2242,10 +2294,17 @@
       updateDynamicValues();
     });
 
+    if (els.btnTogglePanel) {
+      els.btnTogglePanel.addEventListener('click', toggleInspectorPanel);
+    }
+
     els.btnResetOverrides.addEventListener('click', () => applyScenario('baseline'));
 
     els.btnZoomIn.addEventListener('click', () => zoomBy(1.18));
     els.btnZoomOut.addEventListener('click', () => zoomBy(1 / 1.18));
+    if (els.btnZoom100) {
+      els.btnZoom100.addEventListener('click', zoomTo100);
+    }
     els.btnFitView.addEventListener('click', () => fitToViewport(true));
 
     if (els.btnMobileMap) {
