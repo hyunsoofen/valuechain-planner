@@ -1022,9 +1022,14 @@ html, body {
   font-family: inherit;
   font-size: 10.5px;
   font-weight: 700;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   transition: all 0.15s ease;
 }
 
@@ -1644,7 +1649,12 @@ input[type="range"].alpine-slider::-webkit-slider-thumb {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
+}
+
+.co-modal-head > div {
+  min-width: 0;
+  flex: 1;
 }
 
 .co-modal-summary {
